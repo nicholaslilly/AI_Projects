@@ -130,7 +130,8 @@ export class LivingSpecimen {
     // Rolling 5s proprioceptive telemetry
     this.telemetryWindow = {
       windowStartAge: 0,
-      windowStartX: this.rootPart.x,
+      prevRootX: this.rootPart.x,
+      forwardDist: 0,
       samples: 0,
       groundSamples: 0,
       waterSamples: 0,
@@ -265,18 +266,36 @@ export class LivingSpecimen {
     }
     // Reset telemetry window for clean post-patch comparison
     this.telemetryWindow.windowStartAge = this.age;
-    this.telemetryWindow.windowStartX = this.rootPart.x;
+    this.telemetryWindow.prevRootX = this.rootPart.x;
+    this.telemetryWindow.forwardDist = 0;
     this.telemetryWindow.samples = 0;
     this.telemetryWindow.groundSamples = 0;
     this.telemetryWindow.waterSamples = 0;
     this.telemetryWindow.invertedSamples = 0;
   }
 
-  // Flip horizontal heading cleanly when turning around at shore/cliff/prey
-  reverseHeading() {
-    if (this.turnCooldown > 0) return;
+  // Flip horizontal heading cleanly when turning around at shore/cliff/prey (mirrors 2D side-view silhouette)
+  reverseHeading(force = false) {
+    if (!force && this.turnCooldown > 0) return;
     this.facing *= -1;
-    this.turnCooldown = 1.6;
+    this.turnCooldown = 1.4;
+    const rx = this.rootPart ? this.rootPart.x : 0;
+    for (const p of this.parts.values()) {
+      p.localPts = p.localPts.map(([lx, ly]) => [-lx, ly]);
+      p.colliders = p.colliders.map(c => ({ lx: -c.lx, ly: c.ly, r: c.r }));
+      p.axisAngle = Math.PI - p.axisAngle;
+      p.x = 2 * rx - p.x;
+      p.px = p.x;
+      p.angle = -p.angle;
+      p.pAngle = p.angle;
+      p.vx = -p.vx * 0.25;
+      p.omega = -p.omega * 0.25;
+    }
+    for (const j of this.joints) {
+      j.lp = { lx: -j.lp.lx, ly: j.lp.ly };
+      j.lc = { lx: -j.lc.lx, ly: j.lc.ly };
+      j.restRelAngle = -j.restRelAngle;
+    }
   }
 
   cpgWave(waveform, phase) {
@@ -516,31 +535,42 @@ export class VivariumWorld {
           let fy = p.mass * gravity;
 
           if (subWater) {
-            const buoy = p.tissue === 'buoyant_sac' ? 1.42 : (p.role === 'fin' || p.role === 'tail' ? 1.03 : 0.97);
+            const isPelagic = c.genome.ecology?.preferred_zone === 'lagoon' || c.genome.locomotion_mode === 'aquatic_swim';
+            const buoy = p.tissue === 'buoyant_sac' ? 1.36 : (isPelagic ? 0.99 : 0.94);
             fy -= p.mass * gravity * buoy;
+
+            // Gentle swim-bladder depth regulation so pelagic swimmers stay comfortably mid-lagoon
+            if (isPelagic && p === root) {
+              const targetDepthY = (this.waterSurfaceY + this.terrainY(p.x)) * 0.56;
+              fy += (targetDepthY - p.y) * 5.5 * p.mass - p.vy * 1.4 * p.mass;
+            }
 
             const ax = Math.cos(p.angle + p.axisAngle), ay = Math.sin(p.angle + p.axisAngle);
             const nx = -ay, ny = ax;
             const vn = p.vx * nx + p.vy * ny;
             const vt = p.vx * ax + p.vy * ay;
-            const finBoost = (p.role === 'fin' || p.role === 'tail' || c.genome.locomotion_mode.includes('swim') || c.genome.locomotion_mode.includes('scull')) ? 2.65 : 1.0;
-            const normalDrag = -vn * Math.abs(vn) * 0.08 * p.span * finBoost - vn * 3.8 * finBoost;
-            const tangDrag = -vt * 0.35;
-            const scullThrust = finBoost > 1 ? Math.abs(p.omega) * p.span * 2.75 * c.facing : 0;
+            const finBoost = (p.role === 'fin' || p.role === 'tail' || isPelagic || c.genome.locomotion_mode.includes('scull')) ? 2.65 : 1.0;
+            const rawDrag = -vn * Math.abs(vn) * 0.08 * p.span * finBoost - vn * 3.8 * finBoost;
+            const maxDragF = (Math.abs(vn) * p.mass) / Math.max(1e-4, h) * 0.72;
+            const normalDrag = clamp(rawDrag, -maxDragF, maxDragF);
+            const tangDrag = clamp(-vt * 0.35, -300, 300);
+            const scullThrust = finBoost > 1 ? clamp(Math.abs(p.omega) * p.span * 2.85 * c.facing, -480, 480) : 0;
 
             fx += nx * normalDrag + ax * tangDrag + scullThrust;
             fy += ny * normalDrag + ay * tangDrag;
             p.omega *= 0.965;
-          } else if (p.role === 'wing' || p.tissue === 'feather_membrane') {
-            const ax = Math.cos(p.angle + p.axisAngle), ay = Math.sin(p.angle + p.axisAngle);
-            const nx = -ay, ny = ax;
-            // Canyon updraft strongest near Western Crag (x < 450)
-            const updraft = p.x < 480 ? 28 + Math.abs(this.windStrength) * 32 : 14;
-            const relVx = p.vx - this.windStrength * 55;
-            const relVy = p.vy + updraft;
-            const vn = relVx * nx + relVy * ny;
-            fx += -nx * vn * 1.05 + c.facing * Math.abs(p.omega) * p.span * 0.92;
-            fy += -Math.abs(vn) * 1.42 - Math.abs(p.omega) * p.span * 1.32;
+          } else if (p.role === 'wing' || c.genome.locomotion_mode === 'flap_glide') {
+            if (p.role === 'wing' || p === root) {
+              const ax = Math.cos(p.angle + p.axisAngle), ay = Math.sin(p.angle + p.axisAngle);
+              const nx = -ay, ny = ax;
+              const updraft = p.x < 520 ? 28 + Math.abs(this.windStrength) * 32 : 15;
+              const relVx = p.vx - this.windStrength * 55;
+              const relVy = p.vy + updraft;
+              const vn = relVx * nx + relVy * ny;
+              const wingFactor = p.role === 'wing' ? 1.0 : 0.25;
+              fx += (-nx * vn * 1.05 + c.facing * Math.abs(p.omega) * p.span * 0.92) * wingFactor;
+              fy += (-Math.abs(vn) * 1.42 - Math.abs(p.omega) * p.span * 1.32) * wingFactor;
+            }
           }
 
           // Forceps spring pull if grabbed by visitor
@@ -560,8 +590,21 @@ export class VivariumWorld {
           p.angle += p.omega * h;
         }
 
+        // 1b. Spinal Vestibular Posture Constraint BEFORE child joint solve so multi-limb counter-torque never flips torso
+        const headingFlip = c.facing * c.drawnFacing;
+        const vest = c.genome.vestibular_reflex || { enabled: true, upright_strength: 0.7, target_pitch_deg: 0, hop_impulse: 0 };
+        if (root && vest.enabled && (!this.dragState || this.dragState.creature !== c)) {
+          const targetPitch = ((vest.target_pitch_deg || 0) * Math.PI / 180) * headingFlip;
+          let tilt = root.angle - targetPitch;
+          while (tilt > Math.PI) tilt -= Math.PI * 2;
+          while (tilt < -Math.PI) tilt += Math.PI * 2;
+          const kRighting = clamp(vest.upright_strength ?? 0.75, 0.15, 1.15);
+          // Smoothly damp excess pitch and bound tilt within natural ±34° anatomical posture envelope
+          tilt = clamp(tilt * (1 - kRighting * 8.5 * h), -0.58, 0.58);
+          root.angle = targetPitch + tilt;
+        }
+
         // 2. XPBD Articulated Joints + CPG Angular Muscle Actuators
-        const headingFlip = c.facing * c.drawnFacing; // +1 when facing drawn direction, -1 when turned around
         for (let iter = 0; iter < 3; iter++) {
           for (const j of c.joints) {
             const wa = j.parent.localToWorld(j.lp.lx, j.lp.ly);
@@ -603,7 +646,9 @@ export class VivariumWorld {
               const stiffness = clamp(m.strength ?? 0.8, 0.1, 1.4) * 0.45;
               const wAng = j.parent.invInertia + j.child.invInertia;
               const dLambda = (err * stiffness) / Math.max(1e-6, wAng);
-              const pReact = (j.role === 'wing' || j.role === 'fin') ? 0.08 : 1.0;
+              const pReact = (j.role === 'wing' || j.role === 'fin')
+                ? 0.06
+                : (j.parent === c.rootPart ? 0.14 : 0.48);
 
               j.parent.angle -= dLambda * j.parent.invInertia * pReact;
               j.child.angle += dLambda * j.child.invInertia;
@@ -662,16 +707,7 @@ export class VivariumWorld {
           p.omega = clamp(da / h, -26, 26);
         }
 
-        const vest = c.genome.vestibular_reflex || { enabled: true, upright_strength: 0.7, target_pitch_deg: 0, hop_impulse: 0 };
         if (root && vest.enabled && (anyGroundThisSub || submergedParts > 0 || hasWings) && !this.dragState) {
-          const targetPitch = ((vest.target_pitch_deg || 0) * Math.PI / 180) * headingFlip;
-          let pitchErr = targetPitch - root.angle;
-          while (pitchErr > Math.PI) pitchErr -= Math.PI * 2;
-          while (pitchErr < -Math.PI) pitchErr += Math.PI * 2;
-          const kUpright = clamp(vest.upright_strength ?? 0.7, 0.1, 1.2)
-            * (anyGroundThisSub ? 18.5 : (submergedParts > 0 ? 14.0 : 12.5));
-          root.omega += (pitchErr * kUpright - root.omega * 0.35) * h;
-
           if (anyGroundThisSub && (vest.hop_impulse || 0) > 0.05) {
             const hopPhase = omegaBase % (Math.PI * 2);
             if (hopPhase < h * Math.PI * 2 * baseFreq * 1.45) {
@@ -690,7 +726,7 @@ export class VivariumWorld {
           tw.samples++;
           if (anyGroundThisSub) tw.groundSamples++;
           if (submergedParts > 0) tw.waterSamples++;
-          if (Math.cos(root.angle) < 0.18) tw.invertedSamples++;
+          if (Math.abs(root.angle) > 0.46) tw.invertedSamples++;
         }
       }
 
@@ -708,12 +744,27 @@ export class VivariumWorld {
       }
       c.wasSubmerged = nowSubmerged;
 
+      // Keep pelagic lagoon swimmers below the waterline so they don't ski-jump onto dry land
+      if ((c.genome.ecology?.preferred_zone === 'lagoon' || c.genome.locomotion_mode === 'aquatic_swim') && (!this.dragState || this.dragState.creature !== c)) {
+        const minWaterY = this.waterSurfaceY + 14;
+        if (root.y < minWaterY && this.terrainY(root.x) > minWaterY + 18) {
+          const pushDown = minWaterY - root.y;
+          for (const p of c.parts.values()) {
+            p.y += pushDown * 0.35;
+            if (p.vy < 0) p.vy *= 0.2;
+          }
+        }
+      }
+
+      // Accumulate signed forward travel in current facing direction
+      c.telemetryWindow.forwardDist += (root.x - c.telemetryWindow.prevRootX) * c.facing;
+      c.telemetryWindow.prevRootX = root.x;
+
       // Update rolling telemetry summary every ~0.6s
       const elapsedWin = c.age - c.telemetryWindow.windowStartAge;
       if (elapsedWin >= 0.75 && c.telemetryWindow.samples > 10) {
         const tw = c.telemetryWindow;
-        const netDx = (root.x - tw.windowStartX) * c.facing;
-        const fwdSpeed = Number((netDx / elapsedWin).toFixed(1));
+        const fwdSpeed = Number((tw.forwardDist / elapsedWin).toFixed(1));
         const invPct = Math.round((tw.invertedSamples / tw.samples) * 100);
         c.latestMetrics = {
           forward_speed_px_s: fwdSpeed,
@@ -728,7 +779,8 @@ export class VivariumWorld {
 
         if (elapsedWin >= 4.5) {
           tw.windowStartAge = c.age;
-          tw.windowStartX = root.x;
+          tw.prevRootX = root.x;
+          tw.forwardDist = 0;
           tw.samples = 0;
           tw.groundSamples = 0;
           tw.waterSamples = 0;
@@ -741,22 +793,26 @@ export class VivariumWorld {
 
   _stepShallowWater(dt) {
     const n = this.waterColsCount;
-    const kSpread = 28 * dt;
+    const nextV = new Float32Array(n);
+    const nextH = new Float32Array(n);
+
     for (let i = 0; i < n; i++) {
-      const fRestore = -this.waterH[i] * 24;
-      this.waterV[i] = (this.waterV[i] + fRestore * dt) * 0.965;
+      const hC = this.waterH[i];
+      const hL = i > 0 ? this.waterH[i - 1] : hC;
+      const hR = i < n - 1 ? this.waterH[i + 1] : hC;
+      const laplacian = hL + hR - 2 * hC;
+      const ambientSwell = Math.sin(this.clock * 2.2 + i * 0.22) * 1.4 * (0.35 + Math.abs(this.windStrength));
+      const acc = 34 * laplacian - 8.5 * hC - 2.6 * this.waterV[i] + ambientSwell;
+      nextV[i] = clamp(this.waterV[i] + acc * dt, -28, 28);
+      nextH[i] = clamp(hC + nextV[i] * dt, -14, 14);
     }
+
+    // Gentle 3-tap spatial smoothing prevents Nyquist checkerboard sawtooth
     for (let i = 0; i < n; i++) {
-      this.waterH[i] = clamp(this.waterH[i] + this.waterV[i] * dt * 12, -20, 20);
-    }
-    for (let pass = 0; pass < 2; pass++) {
-      for (let i = 1; i < n - 1; i++) {
-        const dL = this.waterH[i] - this.waterH[i - 1];
-        const dR = this.waterH[i] - this.waterH[i + 1];
-        this.waterV[i - 1] += dL * kSpread;
-        this.waterV[i + 1] += dR * kSpread;
-        this.waterV[i] -= (dL + dR) * kSpread;
-      }
+      const l = i > 0 ? nextH[i - 1] : nextH[i];
+      const r = i < n - 1 ? nextH[i + 1] : nextH[i];
+      this.waterH[i] = 0.08 * l + 0.84 * nextH[i] + 0.08 * r;
+      this.waterV[i] = nextV[i];
     }
   }
 
@@ -782,21 +838,24 @@ export class VivariumWorld {
       const zone = c.genome.ecology?.preferred_zone || 'meadow';
       const diet = c.genome.ecology?.diet || 'herbivore';
 
-      // World boundary turn-around
+      // World boundary turn-around (always enforced)
       if ((root.x < 72 && c.facing < 0) || (root.x > WORLD_W - 72 && c.facing > 0)) {
-        c.reverseHeading();
+        c.reverseHeading(true);
       }
 
       // Habitat boundary preferences:
-      // Pure aquatic swimmers turn back before beaching dry on shore
-      const aheadX = clamp(root.x + c.facing * 52, 40, WORLD_W - 40);
+      // Pure aquatic swimmers always turn back before beaching dry on shore
+      const aheadX = clamp(root.x + c.facing * 72, 40, WORLD_W - 40);
       const aheadDepth = this.terrainY(aheadX) - this.waterSurfaceY;
-      if (zone === 'lagoon' && this.wasInLagoon(root.x) && aheadDepth < 16) {
-        c.reverseHeading();
+      const isAquaticOnly = zone === 'lagoon' || c.genome.locomotion_mode === 'aquatic_swim';
+      if (isAquaticOnly && aheadDepth < 52) {
+        if ((root.x < 900 && c.facing < 0) || (root.x >= 900 && c.facing > 0)) {
+          c.reverseHeading(true);
+        }
       }
       // Strict highland/meadow creatures hesitate at deep water unless amphibious or fleeing
       if ((zone === 'highland' || zone === 'meadow') && c.mood !== 'fleeing' && aheadDepth > 58 && !this.inWater(root.x, root.y)) {
-        c.reverseHeading();
+        c.reverseHeading(true);
       }
 
       // Nutrient foraging
@@ -822,10 +881,11 @@ export class VivariumWorld {
         const dist = Math.hypot(dx, dy);
         if (dist > 220) continue;
 
-        if (diet === 'predator' && other.genome.ecology?.diet !== 'predator' && c.totalMass >= other.totalMass * 0.75) {
+        const sameMedium = this.inWater(root.x, root.y) === this.inWater(other.rootPart.x, other.rootPart.y + 35);
+        if (sameMedium && diet === 'predator' && other.genome.ecology?.diet !== 'predator' && c.totalMass >= other.totalMass * 0.75) {
           c.mood = 'hunting';
           if (Math.sign(dx) !== 0 && Math.sign(dx) !== c.facing) c.reverseHeading();
-        } else if (other.genome.ecology?.diet === 'predator' && diet !== 'predator' && dist < 165) {
+        } else if (sameMedium && other.genome.ecology?.diet === 'predator' && diet !== 'predator' && dist < 165) {
           c.mood = 'fleeing';
           if (Math.sign(dx) === c.facing) c.reverseHeading();
           if (c.callCooldown <= 0) {

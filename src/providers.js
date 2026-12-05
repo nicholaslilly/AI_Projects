@@ -615,7 +615,12 @@ function isViableOpenRouterFreeChatModel(m) {
 
 function isInvalidKeyPayload(body) {
   const msg = JSON.stringify(body || '').toLowerCase();
-  return msg.includes('api_key_invalid') || msg.includes('invalid api key') || msg.includes('unauthorized');
+  return (
+    msg.includes('api_key_invalid') ||
+    msg.includes('api key not valid') ||
+    msg.includes('invalid api key') ||
+    msg.includes('unauthorized')
+  );
 }
 
 function mapGeminiHttpError(status, body, headers, modelId) {
@@ -635,11 +640,22 @@ function mapGeminiHttpError(status, body, headers, modelId) {
   }
   if (status === 429 || statusStr === 'RESOURCE_EXHAUSTED') {
     const retryHeader = Number(headers?.get?.('retry-after')) || 0;
-    const isDaily = msg.toLowerCase().includes('per day') || msg.toLowerCase().includes('quota');
+    const lower = msg.toLowerCase();
+    const isDaily = lower.includes('per day') || lower.includes('per_day') || lower.includes('daily');
+    if (isDaily) {
+      return new CompilerApiError({
+        kind: 'quota_exhausted',
+        status: 429,
+        provider: 'gemini',
+        model: modelId,
+        message: `Gemini daily free quota reached${modelId ? ` on ${modelId}` : ''}. Switch models or connect an OpenRouter free key.`,
+        raw: body
+      });
+    }
     return new CompilerApiError({
-      kind: isDaily && retryHeader === 0 ? 'rate_limited' : 'rate_limited',
+      kind: 'rate_limited',
       status: 429,
-      retryAfterSec: retryHeader || 18,
+      retryAfterSec: retryHeader || 15,
       provider: 'gemini',
       model: modelId,
       message: `Gemini free-tier rate limit reached${modelId ? ` on ${modelId}` : ''}: ${msg}`,

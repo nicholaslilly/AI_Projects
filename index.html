@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CODEX VIVUS — Cabinet of Living Ink</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231B1713' stroke='%23D4B06A' stroke-width='2'/%3E%3Cpath d='M8 21c4-8 10-10 16-8-3 4-5 8-12 9l-4-1z' fill='none' stroke='%23D4B06A' stroke-width='2.2'/%3E%3Ccircle cx='20' cy='14' r='1.8' fill='%23B83A2D'/%3E%3C/svg%3E" />
+  <meta name="description" content="Sketch any creature in ink without words. A multimodal LLM compiles its articulated skeleton, CPG muscle oscillators, ecological behavior, and WebAudio vocal tract into a 480Hz 2D physics ecosystem." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body>
+  <!-- TOP BRASS INSTRUMENT BEZEL -->
+  <header class="instrument-header">
+    <div class="brand-cluster">
+      <span class="brass-rivet" aria-hidden="true"></span>
+      <div>
+        <h1 class="brand-title">CODEX VIVUS</h1>
+        <p class="brand-subtitle">Cabinet of Living Ink · Multimodal Biomechanical Compiler</p>
+      </div>
+    </div>
+
+    <div class="telemetry-bar" id="telemetryBar" aria-live="polite">
+      <div class="telemetry-pill" id="compilerStatusPill">
+        <span class="status-lamp" id="compilerLamp"></span>
+        <span id="compilerStatusText">COMPILER STANDBY</span>
+      </div>
+      <label class="model-select-wrap" id="modelSelectWrap" hidden>
+        <span class="sr-only">Active Model</span>
+        <select id="modelSelect" title="Active compiler model (auto-failover enabled)"></select>
+      </label>
+      <span class="telemetry-metric" id="quotaReadout">CALLS: 0</span>
+      <span class="telemetry-metric" id="latencyReadout" hidden>— ms</span>
+    </div>
+
+    <div class="header-controls">
+      <button type="button" class="bezel-btn" id="xrayToggleBtn" aria-pressed="false" title="Show CPG neural phase rings and skeletal links on all creatures">
+        <span>X-RAY CPG</span>
+      </button>
+      <button type="button" class="bezel-btn" id="audioToggleBtn" aria-pressed="true" title="Toggle WebAudio bio-acoustic vocalizations and instrument foley">
+        <span id="audioToggleLabel">AUDIO: ON</span>
+      </button>
+      <button type="button" class="bezel-btn bezel-btn-accent" id="openIgnitionBtn">
+        <span id="ignitionBtnLabel">⚡ IGNITION KEY</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MOBILE WORKSPACE SWITCHER -->
+  <nav class="mobile-tabs" aria-label="Workspace View">
+    <button type="button" class="mobile-tab active" data-mobile-pane="both-draft">I · Sketch Plate</button>
+    <button type="button" class="mobile-tab" data-mobile-pane="vivarium">II · Living Vivarium</button>
+  </nav>
+
+  <!-- MAIN NATURALIST WORKSPACE -->
+  <main class="conservatory-grid" id="conservatoryGrid">
+    <!-- LEFT FOLIO: VELLUM DRAFTING PLATE -->
+    <section class="folio-panel" id="draftingPanel" aria-labelledby="tabulaOneHeading">
+      <div class="panel-plate-header">
+        <div>
+          <span class="tabula-tag">TABULA I</span>
+          <h2 id="tabulaOneHeading">Anatomical Drafting Plate</h2>
+        </div>
+        <span class="stroke-counter" id="strokeCounter">0 STROKES</span>
+      </div>
+
+      <div class="vellum-frame">
+        <canvas id="draftingCanvas" aria-label="Freehand creature ink drafting canvas"></canvas>
+      </div>
+
+      <!-- INK & NIB RACK -->
+      <div class="ink-toolbar" role="toolbar" aria-label="Naturalist Ink Tools">
+        <div class="ink-pots" role="radiogroup" aria-label="Ink Pigment">
+          <button type="button" class="ink-pot active" data-ink="iron_gall" title="Iron Gall Ink (Bone &amp; Dense Tissue)" aria-label="Iron Gall Ink">
+            <span class="swatch swatch-iron"></span>
+          </button>
+          <button type="button" class="ink-pot" data-ink="sanguine" title="Sanguine Chalk (Muscle &amp; Sinew)" aria-label="Sanguine Ink">
+            <span class="swatch swatch-sanguine"></span>
+          </button>
+          <button type="button" class="ink-pot" data-ink="verdigris" title="Verdigris Wash (Chitin &amp; Fin)" aria-label="Verdigris Ink">
+            <span class="swatch swatch-verdigris"></span>
+          </button>
+          <button type="button" class="ink-pot" data-ink="prussian" title="Prussian Slate (Cartilage &amp; Counter-Limb)" aria-label="Prussian Ink">
+            <span class="swatch swatch-prussian"></span>
+          </button>
+        </div>
+
+        <div class="nib-sizes" role="radiogroup" aria-label="Nib Width">
+          <button type="button" class="tool-chip" data-thickness="5" title="Fine Nib">Fine</button>
+          <button type="button" class="tool-chip active" data-thickness="8" title="Medium Nib">Med</button>
+          <button type="button" class="tool-chip" data-thickness="13" title="Broad Nib">Broad</button>
+        </div>
+
+        <div class="plate-actions">
+          <button type="button" class="tool-chip" id="mirrorToggleBtn" aria-pressed="false" title="Mirror strokes symmetrically across center axis">Mirror</button>
+          <button type="button" class="tool-chip" id="undoStrokeBtn" title="Undo last ink stroke (Ctrl+Z)">Undo</button>
+          <button type="button" class="tool-chip" id="clearPlateBtn" title="Wipe vellum plate clean">Clear</button>
+        </div>
+      </div>
+
+      <!-- FOSSIL TRACE GUIDES -->
+      <div class="starter-strip">
+        <span class="starter-label">Fossil Traces:</span>
+        <div class="starter-buttons" id="fossilStarterBar"></div>
+      </div>
+
+      <!-- PRIMARY INCARNATION LEVER -->
+      <button type="button" class="vivify-lever" id="vivifyBtn">
+        <span class="vivify-glyph">⚡</span>
+        <span class="vivify-copy">
+          <strong>VIVIFY SKETCH</strong>
+          <small id="vivifySubtext">Compile skeleton, CPG muscles &amp; vocal tract into physics</small>
+        </span>
+      </button>
+
+      <!-- IN-EXPERIENCE DIAGNOSTIC / COOLDOWN BANNER -->
+      <div class="compiler-banner" id="compilerBanner" hidden role="alert">
+        <div class="banner-body">
+          <strong id="bannerTitle">Compiler Notice</strong>
+          <p id="bannerMessage"></p>
+        </div>
+        <div class="banner-actions">
+          <button type="button" class="banner-btn" id="bannerActionBtn" hidden>Configure Key</button>
+          <button type="button" class="banner-dismiss" id="bannerDismissBtn" aria-label="Dismiss notice">✕</button>
+        </div>
+      </div>
+
+      <!-- SPECIMEN LEDGER (SAVED / ACTIVE SPECIES) -->
+      <div class="ledger-box">
+        <div class="ledger-header">
+          <span>SPECIMEN LEDGER</span>
+          <button type="button" class="ledger-hybrid-btn" id="openHybridModalBtn" title="Cross-breed two species into an F1 hybrid">
+            × Cross-Breed Species
+          </button>
+        </div>
+        <div class="ledger-list" id="specimenLedgerList" role="list"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT MAIN STAGE: GLASS VIVARIUM & TELEMETRY DOSSIER -->
+    <section class="vivarium-stage-panel" id="vivariumPanel" aria-labelledby="tabulaTwoHeading">
+      <div class="vivarium-top-strip">
+        <div class="stage-heading-wrap">
+          <span class="tabula-tag">TABULA II</span>
+          <h2 id="tabulaTwoHeading">480Hz Biomechanical Vivarium</h2>
+        </div>
+
+        <div class="cursor-mode-group" role="radiogroup" aria-label="Vivarium Cursor Tool">
+          <button type="button" class="tool-chip active" data-cursor-mode="forceps" title="Grab, lift, and relocate living creatures">Forceps Grab</button>
+          <button type="button" class="tool-chip" data-cursor-mode="spore" title="Click inside Vivarium to drop nutrient spores &amp; plankton">Drop Spores</button>
+        </div>
+      </div>
+
+      <div class="vivarium-glass-frame">
+        <canvas id="vivariumCanvas" aria-label="Interactive 2D physics vivarium"></canvas>
+      </div>
+
+      <!-- ENVIRONMENTAL PHYSICAL LEVERS -->
+      <div class="environment-rack" aria-label="Biome Environment Controls">
+        <label class="env-dial">
+          <span>TIDE LEVEL <em id="tideVal">45%</em></span>
+          <input type="range" id="tideSlider" min="0" max="100" value="45" />
+        </label>
+        <label class="env-dial">
+          <span>THERMAL WIND <em id="windVal">+0.28</em></span>
+          <input type="range" id="windSlider" min="-100" max="100" value="28" />
+        </label>
+        <label class="env-dial">
+          <span>GRAVITY <em id="gravityVal">1.00g</em></span>
+          <input type="range" id="gravitySlider" min="35" max="185" value="100" />
+        </label>
+        <label class="env-dial">
+          <span>LUMINANCE <em id="lumVal">Day</em></span>
+          <input type="range" id="lumSlider" min="0" max="100" value="18" />
+        </label>
+      </div>
+
+      <!-- SELECTED SPECIMEN DOSSIER & CLOSED-LOOP GAIT EVOLUTION -->
+      <article class="specimen-dossier" id="specimenDossier" aria-live="polite">
+        <div class="dossier-main">
+          <div class="dossier-taxonomy">
+            <div class="dossier-title-row">
+              <h3 class="binomial-title" id="dossierBinomial">Osteon cursor</h3>
+              <span class="gen-badge" id="dossierGenBadge">GEN 1</span>
+              <span class="mode-badge" id="dossierModeBadge">quadruped_trot</span>
+            </div>
+            <p class="epithet-line" id="dossierEpithet">Crested Meadow Strider · herbivore · meadow</p>
+            <p class="field-note" id="dossierFieldNote"></p>
+          </div>
+
+          <div class="dossier-telemetry">
+            <div class="metric-box">
+              <span class="metric-label">SPEED</span>
+              <strong class="metric-val" id="metricSpeed">0.0 px/s</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">UPRIGHT</span>
+              <strong class="metric-val" id="metricUpright">100%</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">CONTACT</span>
+              <strong class="metric-val" id="metricContact">—</strong>
+            </div>
+            <div class="sparkline-box" title="Rolling forward-velocity telemetry">
+              <span class="metric-label">VELOCITY TRACE</span>
+              <canvas id="sparklineCanvas" width="110" height="28"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="dossier-actions">
+          <button type="button" class="dossier-btn" id="callAuditionBtn" title="Synthesize vocal call via compiled WebAudio formant patch">
+            ∿ Vocalize
+          </button>
+          <button type="button" class="dossier-btn" id="cloneSpecimenBtn" title="Spawn another individual of this compiled species (0 API calls)">
+            + Spawn Clone
+          </button>
+          <button type="button" class="dossier-btn dossier-btn-evolve" id="evolveGaitBtn" title="Send measured 480Hz physics telemetry back to the LLM to optimize CPG gait weights">
+            ✦ Evolve Gait (Telemetry → LLM)
+          </button>
+          <button type="button" class="dossier-btn" id="inspectGenomeBtn" title="Inspect annotated blueprint and compiled MorphologyGenome JSON">
+            { } Genome &amp; Logs
+          </button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- VOLTAIC IGNITION GATE (RUNTIME API KEY OVERLAY) -->
+  <div class="modal-backdrop" id="ignitionModal" role="dialog" aria-modal="true" aria-labelledby="ignitionTitle">
+    <div class="ignition-plate">
+      <div class="plate-corner tl"></div>
+      <div class="plate-corner tr"></div>
+      <div class="plate-corner bl"></div>
+      <div class="plate-corner br"></div>
+
+      <span class="tabula-tag">VOLTAIC IGNITION · RUNTIME CREDENTIAL GATE</span>
+      <h2 id="ignitionTitle">Arm the Biomechanical Compiler</h2>
+      <p class="ignition-lead">
+        <strong>Codex Vivus</strong> turns wordless freehand ink sketches into articulated rigid-body creatures with neural CPG muscles, ecological instincts, and synthesized vocal tracts.
+        Behind this plate, four pre-compiled specimens are already walking, swimming, and gliding at 480Hz. Paste a free API key to compile, evolve, and cross-breed your own creations live.
+      </p>
+
+      <div class="provider-tabs" role="tablist" aria-label="Model Provider">
+        <button type="button" class="provider-tab active" data-provider="gemini" role="tab" aria-selected="true">
+          <strong>Google Gemini</strong>
+          <small>Free tier · Vision + JSON Schema (gemini-3.8-flash / 3.5-flash-lite)</small>
+        </button>
+        <button type="button" class="provider-tab" data-provider="openrouter" role="tab" aria-selected="false">
+          <strong>OpenRouter</strong>
+          <small>Free models (:free) · Auto-failover across live VL &amp; reasoning endpoints</small>
+        </button>
+      </div>
+
+      <form id="ignitionForm" autocomplete="off">
+        <label class="key-field-label" for="apiKeyInput">
+          <span id="keyFieldPrompt">Paste Google AI Studio API Key (starts with AIza...)</span>
+          <a id="getKeyLink" href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer">Get a free Gemini key ↗</a>
+        </label>
+        <div class="key-input-row">
+          <input
+            type="password"
+            id="apiKeyInput"
+            placeholder="AIzaSy... or sk-or-v1-..."
+            spellcheck="false"
+            autocomplete="off"
+          />
+          <button type="button" class="peek-btn" id="toggleKeyVisBtn" title="Show or hide key">Show</button>
+        </div>
+
+        <label class="session-check">
+          <input type="checkbox" id="rememberSessionCheck" checked />
+          <span>Hold key in <code>sessionStorage</code> for this browser tab only (wiped when tab closes).</span>
+        </label>
+
+        <div class="ignition-error" id="ignitionError" hidden role="alert"></div>
+
+        <div class="ignition-actions">
+          <button type="submit" class="engage-btn" id="engageKeyBtn">
+            ⚡ Verify &amp; Arm Compiler
+          </button>
+          <button type="button" class="explore-first-btn" id="exploreFirstBtn">
+            Explore Active Vivarium First →
+          </button>
+          <button type="button" class="disconnect-btn" id="disconnectKeyBtn" hidden>
+            Clear Key
+          </button>
+        </div>
+      </form>
+
+      <p class="privacy-footnote">
+        <strong>Zero-Backend Key Guarantee:</strong> This site is 100% static HTML/JS hosted on GitHub Pages. Your key stays in browser memory and is sent exclusively to
+        <code>generativelanguage.googleapis.com</code> or <code>openrouter.ai</code> over HTTPS.
+      </p>
+    </div>
+  </div>
+
+  <!-- MORPHOLOGICAL HYBRIDIZATION CRUCIBLE MODAL -->
+  <div class="modal-backdrop" id="hybridModal" hidden role="dialog" aria-modal="true" aria-labelledby="hybridModalTitle">
+    <div class="ignition-plate modal-compact">
+      <div class="modal-top-row">
+        <div>
+          <span class="tabula-tag">RECOMBINANT MORPHOGENESIS</span>
+          <h2 id="hybridModalTitle">Cross-Breed Two Living Species (A × B)</h2>
+        </div>
+        <button type="button" class="banner-dismiss" id="closeHybridModalBtn" aria-label="Close">✕</button>
+      </div>
+      <p class="ignition-lead">
+        Select any two species from your Specimen Ledger. The LLM selectively inherits complementary ink strokes from both drawings (e.g. winged torso + saltatorial hindlimbs), welds a recombinant skeleton, and compiles a hybrid gait and voice.
+      </p>
+      <div class="hybrid-selectors">
+        <label>
+          <span>PARENT A (Core Lineage)</span>
+          <select id="hybridParentASelect"></select>
+        </label>
+        <span class="hybrid-cross-mark">×</span>
+        <label>
+          <span>PARENT B (Donor Lineage)</span>
+          <select id="hybridParentBSelect"></select>
+        </label>
+      </div>
+      <div class="ignition-actions">
+        <button type="button" class="engage-btn" id="runHybridBtn">× Synthesize F1 Hybrid</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GENOME & ANATOMICAL BLUEPRINT INSPECTOR MODAL -->
+  <div class="modal-backdrop" id="genomeModal" hidden role="dialog" aria-modal="true" aria-labelledby="genomeModalTitle">
+    <div class="ignition-plate modal-wide">
+      <div class="modal-top-row">
+        <div>
+          <span class="tabula-tag">UNDER THE HOOD · EXECUTABLE LLM ARTIFACT</span>
+          <h2 id="genomeModalTitle">Compiled MorphologyGenome &amp; Telemetry</h2>
+        </div>
+        <button type="button" class="banner-dismiss" id="closeGenomeModalBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="genome-inspector-grid">
+        <div class="blueprint-preview-col">
+          <h4>Multimodal Annotated Blueprint Sent to LLM</h4>
+          <img id="inspectorBlueprintImg" alt="Annotated stroke blueprint" />
+          <div class="evolution-log-box" id="inspectorEvolutionLog"></div>
+        </div>
+        <div class="json-preview-col">
+          <h4>Compiled <code>MorphologyGenome</code> JSON (Consumed by 480Hz XPBD + WebAudio)</h4>
+          <pre id="inspectorGenomePre"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

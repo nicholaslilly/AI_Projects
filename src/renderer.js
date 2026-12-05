@@ -52,13 +52,15 @@ export class VivariumRenderer {
 
   // Convert client CSS pixel coords (relative to canvas) to logical WORLD coords (1400 x 540)
   canvasCssToWorld(cssX, cssY) {
-    const rect = this.canvas.getBoundingClientRect();
-    const scale = Math.min(rect.width / WORLD_W, rect.height / WORLD_H);
-    const offX = (rect.width - WORLD_W * scale) * 0.5;
-    const offY = (rect.height - WORLD_H * scale) * 0.5;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const pxX = cssX * dpr;
+    const pxY = cssY * dpr;
+    const scale = this._lastScale || 1;
+    const offX = this._lastOffX || 0;
+    const offY = this._lastOffY || 0;
     return {
-      wx: clamp((cssX - offX) / scale, 0, WORLD_W),
-      wy: clamp((cssY - offY) / scale, 0, WORLD_H)
+      wx: clamp((pxX - offX) / scale, 0, WORLD_W),
+      wy: clamp((pxY - offY) / scale, 0, WORLD_H)
     };
   }
 
@@ -67,13 +69,31 @@ export class VivariumRenderer {
     const ctx = this.ctx;
     ctx.save();
 
-    // Letterbox-free cover/contain hybrid: fit full width cleanly while filling background
+    // Letterbox-free cover/contain hybrid: panorama on desktop, smooth follow-cam on portrait mobile
     const night = clamp(world.timeOfDay, 0, 1);
     this._drawBackdropSky(ctx, width, height, night);
 
-    const scale = Math.min(width / WORLD_W, height / WORLD_H);
-    const offX = (width - WORLD_W * scale) * 0.5;
-    const offY = (height - WORLD_H * scale) * 0.5;
+    const aspect = width / Math.max(1, height);
+    let scale, offX, offY;
+    if (aspect < 1.35) {
+      scale = height / (WORLD_H * 1.02);
+      const sel = world.getSelectedCreature();
+      const focusX = sel && sel.rootPart ? sel.rootPart.x : WORLD_W * 0.5;
+      if (this._smoothFocusX === undefined) this._smoothFocusX = focusX;
+      this._smoothFocusX += (focusX - this._smoothFocusX) * 0.1;
+      const halfVisW = (width / scale) * 0.5;
+      const clampedX = Math.max(halfVisW, Math.min(WORLD_W - halfVisW, this._smoothFocusX));
+      offX = width * 0.5 - clampedX * scale;
+      offY = (height - WORLD_H * scale) * 0.5;
+    } else {
+      scale = Math.min(width / WORLD_W, height / WORLD_H);
+      offX = (width - WORLD_W * scale) * 0.5;
+      offY = (height - WORLD_H * scale) * 0.42;
+    }
+
+    this._lastScale = scale;
+    this._lastOffX = offX;
+    this._lastOffY = offY;
 
     ctx.translate(offX, offY);
     ctx.scale(scale, scale);
@@ -316,16 +336,18 @@ export class VivariumRenderer {
 
   _drawGeologicalCrossSection(ctx, world, night) {
     ctx.save();
-    // Main terrain silhouette
+    // Main terrain silhouette extended deep below WORLD_H so there is never a bottom gap
     ctx.beginPath();
-    ctx.moveTo(0, WORLD_H);
+    ctx.moveTo(-400, WORLD_H + 500);
+    ctx.lineTo(-400, world.terrainY(0));
     for (let x = 0; x <= WORLD_W; x += 8) {
       ctx.lineTo(x, world.terrainY(x));
     }
-    ctx.lineTo(WORLD_W, WORLD_H);
+    ctx.lineTo(WORLD_W + 400, world.terrainY(WORLD_W));
+    ctx.lineTo(WORLD_W + 400, WORLD_H + 500);
     ctx.closePath();
 
-    const earthGrad = ctx.createLinearGradient(0, 250, 0, WORLD_H);
+    const earthGrad = ctx.createLinearGradient(0, 250, 0, WORLD_H + 260);
     if (night < 0.55) {
       earthGrad.addColorStop(0, '#B8AB8E');
       earthGrad.addColorStop(0.28, '#9A8B6E');

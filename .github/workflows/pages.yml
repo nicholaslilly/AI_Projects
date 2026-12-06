@@ -4,7 +4,9 @@ on:
   push:
     branches:
       - main
-      - 'arena/**'
+    paths:
+      - 'codex-vivus/**'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -44,7 +46,7 @@ jobs:
         if: steps.pages_check.outputs.enabled == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: 'codex-vivus'
 
       - name: Deploy to GitHub Pages
         if: steps.pages_check.outputs.enabled == 'true'

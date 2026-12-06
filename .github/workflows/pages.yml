@@ -1,10 +1,11 @@
-name: Deploy Codex Vivus to GitHub Pages
+name: Deploy AI Projects to GitHub Pages
 
 on:
   push:
     branches:
       - main
     paths:
+      - 'shearline/**'
       - 'codex-vivus/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
@@ -35,8 +36,55 @@ jobs:
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
             echo "### GitHub Pages Ready to Enable" >> "$GITHUB_STEP_SUMMARY"
-            echo "Visit **Settings → Pages → Build and deployment → Source: GitHub Actions** to activate live hosting at \`https://nicholaslilly.github.io/AI_Projects/\`." >> "$GITHUB_STEP_SUMMARY"
+            echo "Visit **Settings → Pages → Build and deployment → Source: GitHub Actions** to activate live hosting for \`/shearline/\` and \`/codex-vivus/\`." >> "$GITHUB_STEP_SUMMARY"
           fi
+
+      - name: Assemble multi-project static site
+        if: steps.pages_check.outputs.enabled == 'true'
+        run: |
+          mkdir -p _site
+          cp -R shearline _site/shearline
+          cp -R codex-vivus _site/codex-vivus
+          cat << 'HTML' > _site/index.html
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <title>AI Projects</title>
+            <style>
+              body { margin: 0; padding: 48px 24px; background: #0f1218; color: #e5e9f0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+              main { max-width: 760px; margin: 0 auto; }
+              h1 { font-size: 1.75rem; margin: 0 0 8px; }
+              p.lead { color: #94a3b8; margin: 0 0 28px; }
+              .grid { display: grid; gap: 16px; }
+              a.card { display: block; padding: 20px; border-radius: 10px; background: #171c26; border: 1px solid #2b3548; color: inherit; text-decoration: none; }
+              a.card:hover { border-color: #f59e0b; }
+              .tag { font-family: monospace; font-size: 0.72rem; color: #fbbf24; letter-spacing: 0.08em; }
+              h2 { margin: 6px 0 6px; font-size: 1.2rem; color: #f8fafc; }
+              p.desc { margin: 0; font-size: 0.92rem; color: #cbd5e1; line-height: 1.5; }
+            </style>
+          </head>
+          <body>
+            <main>
+              <h1>AI Projects</h1>
+              <p class="lead">Standalone experimental AI interfaces.</p>
+              <div class="grid">
+                <a class="card" href="./shearline/">
+                  <span class="tag">/shearline/ · QUINEAN TRUTH-MAINTENANCE PRESS</span>
+                  <h2>Shearline</h2>
+                  <p class="desc">Edit one fact in a document to fracture hidden downstream warrants—or pin a conclusion as immutable truth and watch upstream reality bend backward to preserve it.</p>
+                </a>
+                <a class="card" href="./codex-vivus/">
+                  <span class="tag">/codex-vivus/ · BIOMECHANICAL TERRARIUM</span>
+                  <h2>Codex Vivus</h2>
+                  <p class="desc">Draw a creature in wordless ink and watch it awaken with articulated bones, CPG muscles, instincts, and synthesized vocal acoustics.</p>
+                </a>
+              </div>
+            </main>
+          </body>
+          </html>
+          HTML
 
       - name: Configure Pages
         if: steps.pages_check.outputs.enabled == 'true'
@@ -46,7 +94,7 @@ jobs:
         if: steps.pages_check.outputs.enabled == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: 'codex-vivus'
+          path: '_site'
 
       - name: Deploy to GitHub Pages
         if: steps.pages_check.outputs.enabled == 'true'

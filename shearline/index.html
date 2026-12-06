@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHEARLINE — Bidirectional Truth-Maintenance &amp; Abductive Press</title>
+  <meta
+    name="description"
+    content="Edit one premise in a document to trace hidden semantic and evidentiary fractures—or anchor a downstream conclusion as immutable truth and watch upstream reality bend backward to preserve it."
+  />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2312151B'/%3E%3Cpath d='M7 23 L15 14 L17 18 L25 9' stroke='%23D97706' stroke-width='2.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='9' r='3' fill='%23DC2626'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Swiss Epistemic Masthead -->
+    <header class="masthead" role="banner">
+      <div class="masthead-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="24" height="24">
+            <rect x="1" y="1" width="26" height="26" rx="5" fill="#161922" stroke="#334155" stroke-width="1.2" />
+            <path d="M6 20 L12.5 12.5 L15.5 16 L22 8" stroke="#F59E0B" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="22" cy="8" r="2.4" fill="#EF4444" />
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-title-row">
+            <h1 class="brand-title">SHEARLINE</h1>
+            <span class="brand-tag">QUINEAN TRUTH-MAINTENANCE PRESS</span>
+          </div>
+          <p class="brand-subtitle">
+            Mutate one fact to fracture hidden warrants—or <strong>anchor a conclusion (⚓)</strong> so upstream reality bends backward to keep it true.
+          </p>
+        </div>
+      </div>
+
+      <div class="masthead-controls">
+        <div id="globalStatePill" class="state-pill state-stable" aria-live="polite">
+          <span class="state-dot"></span>
+          <span id="globalStateText">STABLE WEB</span>
+        </div>
+
+        <button type="button" id="openCustomDocBtn" class="btn btn-ghost">
+          <span>+ Paste Custom Text</span>
+        </button>
+
+        <button type="button" id="openSolverModalBtn" class="btn btn-key" aria-haspopup="dialog">
+          <span id="keyStatusIndicator" class="key-dot key-dot-idle"></span>
+          <span id="keyStatusLabel">Connect Solver Key</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Three-Column Forensic Press Workspace -->
+    <main class="workspace-grid">
+      <!-- Column 1: Dossier Selector & Epistemic Key -->
+      <aside class="rail-left" aria-label="Specimen Dossiers">
+        <div class="panel-section">
+          <div class="section-eyebrow">SPECIMEN DOSSIERS</div>
+          <nav id="specimenNav" class="specimen-list" aria-label="Choose a document exhibit"></nav>
+        </div>
+
+        <div class="panel-section quick-guide-card">
+          <div class="section-eyebrow">10-SECOND OPERATION</div>
+          <ol class="micro-steps">
+            <li><strong>Pull a premise:</strong> Click a counterfactual probe—or click <em>✎ Edit</em> on any sentence to rewrite a fact.</li>
+            <li><strong>Pin immutable truth:</strong> Toggle <strong>⚓</strong> on any downstream conclusion that <em>must refuse to budge</em>.</li>
+            <li><strong>Watch abduction:</strong> Unpinned bridge clues invert backward—or expose an <strong>UNSAT Paradox Core</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="panel-section legend-card">
+          <div class="section-eyebrow">SEISMIC NOTATION</div>
+          <ul class="legend-list">
+            <li><span class="swatch swatch-edit"></span><span><strong>Δ Edited Premise</strong> — Active counterfactual</span></li>
+            <li><span class="swatch swatch-anchor"></span><span><strong>⚓ Anchored Truth</strong> — Locked verbatim</span></li>
+            <li><span class="swatch swatch-abductive"></span><span><strong>Abductive Bridge</strong> — Inverted for ⚓ pin</span></li>
+            <li><span class="swatch swatch-warrant"></span><span><strong>Warrant Broken</strong> — Inference invalidated</span></li>
+            <li><span class="swatch swatch-contradicted"></span><span><strong>Contradicted / UNSAT</strong> — Impossible clash</span></li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- Column 2: The Typographic Galley & Live SVG Epistemic Arc Margin -->
+      <section class="galley-column" aria-label="Document Galley Press">
+        <!-- Dossier Header & Instant Counterfactual Probe Strip -->
+        <div class="galley-sheet">
+          <div class="dossier-header">
+            <div class="dossier-meta-top">
+              <span id="dossierCode" class="dossier-code">EXHIBIT 01 · FORENSICS</span>
+              <span id="executionSourceBadge" class="source-badge source-baseline">BASELINE WEB · 6 LINKS</span>
+            </div>
+            <h2 id="dossierTitle" class="dossier-title">The Pier 4 Watch Log</h2>
+            <p id="dossierSummary" class="dossier-summary"></p>
+          </div>
+
+          <!-- Instant Counterfactual Probes -->
+          <div class="probe-strip" aria-label="Counterfactual Interventions">
+            <div class="probe-strip-header">
+              <span class="probe-strip-title">COUNTERFACTUAL INTERVENTIONS</span>
+              <div class="probe-strip-actions">
+                <button type="button" id="reSolveLiveBtn" class="btn-inline-action hidden" title="Run this exact counterfactual live through your connected LLM API">
+                  ⚡ Re-Solve Live via API
+                </button>
+                <button type="button" id="resetBaselineBtn" class="btn-inline-reset hidden">
+                  ↺ Restore Baseline
+                </button>
+              </div>
+            </div>
+            <div id="probeButtonsContainer" class="probe-grid"></div>
+          </div>
+
+          <!-- Custom Pending Action Bar (shown when user manually edits text or toggles custom anchors) -->
+          <div id="pendingActionBanner" class="pending-banner hidden" role="region" aria-label="Pending Solver Run">
+            <div class="pending-copy">
+              <span class="pending-badge">UNSOLVED INTERVENTION</span>
+              <span id="pendingSummaryText">Custom premise or ⚓ anchor lock modified.</span>
+            </div>
+            <div class="pending-buttons">
+              <button type="button" id="runLiveShearBtn" class="btn btn-primary btn-sm">
+                ⚡ Propagate Shearline
+              </button>
+              <button type="button" id="discardPendingBtn" class="btn btn-subtle btn-sm">
+                Cancel
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Solver Loading Strip -->
+          <div id="solverLoadingBanner" class="loading-banner hidden" role="status" aria-live="polite">
+            <div class="spinner" aria-hidden="true"></div>
+            <div class="loading-copy">
+              <strong id="loadingHeadline">Tracing causal &amp; evidentiary shearline…</strong>
+              <span id="loadingSubtext">Evaluating Quinean minimum-mutilation constraints across all sentences.</span>
+            </div>
+            <button type="button" id="abortSolverBtn" class="btn btn-subtle btn-sm">Abort</button>
+          </div>
+
+          <!-- API Error / Warning Alert Strip -->
+          <div id="apiErrorBanner" class="error-banner hidden" role="alert">
+            <div class="error-banner-main">
+              <span id="apiErrorCodeBadge" class="error-code-badge">API_ERROR</span>
+              <div class="error-banner-text">
+                <strong id="apiErrorTitle">Solver Request Failed</strong>
+                <p id="apiErrorMessage"></p>
+              </div>
+            </div>
+            <div class="error-banner-actions">
+              <button type="button" id="retryErrorBtn" class="btn btn-subtle btn-sm">Retry</button>
+              <button type="button" id="errorConfigureKeyBtn" class="btn btn-subtle btn-sm">Solver Settings</button>
+              <button type="button" id="dismissErrorBtn" class="btn-icon-close" aria-label="Dismiss alert">×</button>
+            </div>
+          </div>
+
+          <!-- View Switcher & Commit Suture Toolbar -->
+          <div id="galleyToolbar" class="galley-toolbar">
+            <div class="view-tabs" role="tablist" aria-label="Galley Display Mode">
+              <button type="button" class="view-tab active" data-view-mode="diff" role="tab" aria-selected="true">
+                Surgical Diff
+              </button>
+              <button type="button" class="view-tab" data-view-mode="clean" role="tab" aria-selected="false">
+                Clean Reconciled
+              </button>
+              <button type="button" class="view-tab" data-view-mode="original" role="tab" aria-selected="false">
+                Original Text
+              </button>
+            </div>
+
+            <div class="toolbar-right">
+              <button
+                type="button"
+                id="commitSutureBtn"
+                class="btn-commit hidden"
+                title="Promote the reconciled prose to become the new baseline document so you can stack another counterfactual edit on top"
+              >
+                ✓ Commit Suture as Baseline
+              </button>
+            </div>
+          </div>
+
+          <!-- Sentence Galley Cards + Synchronized SVG Epistemic Arc Gutter -->
+          <div class="galley-stage">
+            <div id="galleyList" class="galley-list" role="list"></div>
+            <div class="arc-gutter" aria-hidden="true">
+              <div class="arc-gutter-label">WEB OF BELIEF</div>
+              <svg id="epistemicArcSvg" class="epistemic-arc-svg"></svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Column 3: Quinean Telemetry, UNSAT Proof Plate & Node Diagnostics -->
+      <aside class="console-right" aria-label="Seismic Audit Console">
+        <!-- Quinean Telemetry Metrics -->
+        <div class="telemetry-strip">
+          <div class="metric-tile">
+            <span class="metric-label">MUTILATION INDEX</span>
+            <strong id="metricMutilation" class="metric-value">0.0%</strong>
+            <span id="metricMutilationSub" class="metric-sub">0 words altered</span>
+          </div>
+          <div class="metric-tile">
+            <span class="metric-label">SHEARED NODES</span>
+            <strong id="metricFractures" class="metric-value">0 / 8</strong>
+            <span id="metricFracturesSub" class="metric-sub">All warrants intact</span>
+          </div>
+          <div class="metric-tile">
+            <span class="metric-label">ANCHORS LOCKED</span>
+            <strong id="metricAnchors" class="metric-value">0</strong>
+            <span id="metricAnchorsSub" class="metric-sub">Click ⚓ to pin truth</span>
+          </div>
+        </div>
+
+        <!-- UNSATISFIABLE PARADOX PROOF PLATE (shown only when UNSAT) -->
+        <div id="paradoxPlate" class="paradox-plate hidden" role="region" aria-label="Epistemic Paradox Proof">
+          <div class="paradox-header">
+            <span class="paradox-icon">⚡</span>
+            <div>
+              <div class="paradox-eyebrow">UNSATISFIABLE EPISTEMIC PARADOX</div>
+              <h3 class="paradox-title">Minimal Unsatisfiable Core: <span id="paradoxCoreList"></span></h3>
+            </div>
+          </div>
+          <p id="paradoxProofText" class="paradox-proof-text"></p>
+          <div class="paradox-actions">
+            <button type="button" id="unpinMinimalBtn" class="btn btn-paradox-release">
+              Release Anchor &amp; Reconcile
+            </button>
+          </div>
+        </div>
+
+        <!-- Seismic Verdict Card -->
+        <div class="verdict-card">
+          <div class="section-eyebrow" id="verdictEyebrow">EPISTEMIC AUDIT SUMMARY</div>
+          <p id="verdictSummaryText" class="verdict-text"></p>
+          <div id="guardWarningBox" class="guard-warning-box hidden"></div>
+        </div>
+
+        <!-- Detailed Forensic Ledger -->
+        <div class="ledger-card">
+          <div class="ledger-header">
+            <span id="ledgerTitle" class="section-eyebrow">LATENT DEPENDENCY GRAPH</span>
+            <span id="ledgerCountBadge" class="ledger-count">0</span>
+          </div>
+          <div id="ledgerList" class="ledger-list"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Modal 1: Runtime Solver API Key & Model Configuration -->
+  <div id="solverModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="solverModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="section-eyebrow">CLIENT-SIDE RUNTIME CREDENTIALS</div>
+          <h2 id="solverModalTitle" class="modal-title">Configure Live Epistemic Solver</h2>
+        </div>
+        <button type="button" id="closeSolverModalBtn" class="btn-icon-close" aria-label="Close modal">×</button>
+      </div>
+
+      <p class="modal-lead">
+        Curated specimen traces run instantaneously with zero setup. Connect a <strong>Google Gemini</strong> or <strong>OpenRouter</strong> key to unlock arbitrary inline sentence edits, custom <strong>⚓ Anchor</strong> combinations, and custom document imports.
+      </p>
+
+      <form id="solverConfigForm" class="modal-form">
+        <label class="field-label" for="providerSelect">Provider</label>
+        <select id="providerSelect" class="field-input">
+          <option value="gemini">Google Gemini API (generativelanguage.googleapis.com)</option>
+          <option value="openrouter">OpenRouter API (openrouter.ai)</option>
+        </select>
+
+        <label class="field-label" for="modelSelect">Reasoning Model</label>
+        <select id="modelSelect" class="field-input"></select>
+
+        <label class="field-label" for="apiKeyInput">API Key</label>
+        <input
+          type="password"
+          id="apiKeyInput"
+          class="field-input field-mono"
+          placeholder="Paste AIza... or sk-or-v1-..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="rememberSessionCheckbox" checked />
+          <span>Keep key in browser <code>sessionStorage</code> until this tab closes (never written to disk or third-party servers).</span>
+        </label>
+
+        <div class="modal-footer">
+          <button type="button" id="clearKeyBtn" class="btn btn-subtle">Clear Key</button>
+          <div class="modal-footer-right">
+            <button type="button" id="cancelSolverModalBtn" class="btn btn-subtle">Close</button>
+            <button type="submit" class="btn btn-primary">Save &amp; Arm Solver</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Import Custom Prose into the Press -->
+  <div id="customDocModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="customDocModalTitle">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <div>
+          <div class="section-eyebrow">CUSTOM EPISTEMIC SPECIMEN</div>
+          <h2 id="customDocModalTitle" class="modal-title">Mount Your Own Text on the Press</h2>
+        </div>
+        <button type="button" id="closeCustomDocModalBtn" class="btn-icon-close" aria-label="Close modal">×</button>
+      </div>
+
+      <p class="modal-lead">
+        Paste a tightly reasoned 4–14 sentence passage—a product strategy memo, legal agreement, witness statement, clinical abstract, or historical narrative. Shearline segments it into atomic nodes (<code>S1..Sn</code>) and maps its hidden Web of Belief.
+      </p>
+
+      <form id="customDocForm" class="modal-form">
+        <label class="field-label" for="customDocTitleInput">Dossier Title</label>
+        <input
+          type="text"
+          id="customDocTitleInput"
+          class="field-input"
+          placeholder="e.g., Q4 Architecture Migration Memo"
+          maxlength="90"
+          required
+        />
+
+        <div class="field-label-row">
+          <label class="field-label" for="customDocBodyInput">Prose Passage (4–16 sentences recommended)</label>
+          <button type="button" id="loadSampleCustomBtn" class="btn-link-inline">Load Sample Startup Memo</button>
+        </div>
+        <textarea
+          id="customDocBodyInput"
+          class="field-textarea"
+          rows="7"
+          placeholder="Paste coherent prose where facts, numbers, timelines, and conclusions depend on one another..."
+          required
+        ></textarea>
+        <div id="customDocSegmentPreview" class="segment-preview-hint">0 sentences detected</div>
+
+        <div id="customDocErrorBox" class="inline-form-error hidden" role="alert"></div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelCustomDocBtn" class="btn btn-subtle">Cancel</button>
+          <button type="submit" id="submitCustomDocBtn" class="btn btn-primary">
+            Segment &amp; Extract Web of Belief
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

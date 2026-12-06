@@ -222,7 +222,7 @@ async function runDeterministicDeRiskSuite() {
   );
 
   // T08: Provider HTTP Error & Key-Redaction Verification (401, 429 Retry-After, 503)
-  const fakeSecret = 'sk-or-v1-SUPER_SECRET_DO_NOT_LEAK_999';
+  const fakeSecret = 'test-credential-placeholder-999';
   const mock401Fetch = async () =>
     new Response(JSON.stringify({ error: { message: 'Invalid credentials' } }), { status: 401 });
   const mock429Fetch = async () =>

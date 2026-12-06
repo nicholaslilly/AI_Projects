@@ -1,0 +1,20 @@
+# Secrets and local credentials - NEVER COMMIT
+.env
+.env.*
+*.key
+*.pem
+*secret*
+*credentials*
+.local-keys*
+
+# Dependencies & test tooling
+node_modules/
+.playwright-cli/
+playwright-report/
+test-results/
+/tmp/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp

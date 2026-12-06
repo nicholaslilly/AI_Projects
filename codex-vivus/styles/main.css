@@ -1,0 +1,1167 @@
+/* styles/main.css */
+/* Bespoke Victorian Naturalist & Brass Instrumentarium Aesthetic — CODEX VIVUS */
+
+:root {
+  --bg-obsidian: #151310;
+  --bg-cabinet: #1D1A16;
+  --bg-panel: #24201B;
+  --bg-elevated: #2D2721;
+  --vellum-light: #F6F0E2;
+  --vellum-warm: #E9DFC8;
+  --brass-bright: #D4B06A;
+  --brass-mid: #B38E4C;
+  --brass-dim: rgba(198, 161, 91, 0.28);
+  --brass-hairline: rgba(198, 161, 91, 0.22);
+  --ink-cream: #F1EAE0;
+  --ink-muted: #B8AD9B;
+  --ink-subtle: #887E6E;
+  --vermilion: #B83A2D;
+  --vermilion-glow: #D44B3C;
+  --emerald: #3E9B78;
+  --amber: #D4943A;
+
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Crimson Pro', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg-obsidian);
+  color: var(--ink-cream);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+/* ==================== TOP BRASS BEZEL ==================== */
+.instrument-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  height: 56px;
+  padding: 0 18px;
+  background: linear-gradient(180deg, #25201B 0%, #191613 100%);
+  border-bottom: 1px solid var(--brass-dim);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+.brand-cluster {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.brass-rivet {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #F0D59C, #8E6D32);
+  border: 1px solid #3B2D15;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--brass-bright);
+  line-height: 1.05;
+}
+
+.brand-subtitle {
+  margin: 1px 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.telemetry-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px;
+  background: rgba(12, 10, 8, 0.55);
+  border: 1px solid var(--brass-hairline);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.telemetry-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink-cream);
+  font-weight: 500;
+}
+
+.status-lamp {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 6px rgba(212, 148, 58, 0.65);
+}
+
+.status-lamp.armed {
+  background: var(--emerald);
+  box-shadow: 0 0 8px rgba(62, 155, 120, 0.85);
+}
+
+.status-lamp.busy {
+  background: var(--vermilion-glow);
+  animation: pulseLamp 0.7s infinite alternate;
+}
+
+@keyframes pulseLamp {
+  from { opacity: 0.45; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1.18); }
+}
+
+.model-select-wrap select {
+  background: #1B1814;
+  color: var(--brass-bright);
+  border: 1px solid var(--brass-dim);
+  border-radius: 2px;
+  padding: 2px 6px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  max-width: 215px;
+  cursor: pointer;
+}
+
+.telemetry-metric {
+  color: var(--ink-muted);
+  padding-left: 8px;
+  border-left: 1px solid rgba(198, 161, 91, 0.16);
+  white-space: nowrap;
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bezel-btn {
+  background: #27221C;
+  color: var(--ink-cream);
+  border: 1px solid var(--brass-dim);
+  border-radius: 3px;
+  padding: 6px 11px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+
+.bezel-btn:hover {
+  background: #332C24;
+  border-color: var(--brass-bright);
+}
+
+.bezel-btn[aria-pressed="true"] {
+  background: rgba(198, 161, 91, 0.18);
+  border-color: var(--brass-bright);
+  color: var(--brass-bright);
+}
+
+.bezel-btn-accent {
+  background: linear-gradient(180deg, #4A3820 0%, #312414 100%);
+  border-color: var(--brass-bright);
+  color: #F7DFB2;
+}
+
+/* ==================== MOBILE TABS ==================== */
+.mobile-tabs {
+  display: none;
+  background: #1A1714;
+  border-bottom: 1px solid var(--brass-hairline);
+}
+
+.mobile-tab {
+  flex: 1;
+  padding: 9px 10px;
+  background: transparent;
+  color: var(--ink-muted);
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.mobile-tab.active {
+  color: var(--brass-bright);
+  border-bottom-color: var(--brass-bright);
+  background: rgba(198, 161, 91, 0.08);
+}
+
+/* ==================== MAIN CONSERVATORY GRID ==================== */
+.conservatory-grid {
+  display: grid;
+  grid-template-columns: 405px minmax(0, 1fr);
+  height: calc(100vh - 56px);
+  overflow: hidden;
+}
+
+.folio-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px 14px;
+  background: var(--bg-cabinet);
+  border-right: 1px solid var(--brass-dim);
+  overflow-y: auto;
+}
+
+.panel-plate-header,
+.vivarium-top-strip {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tabula-tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--brass-mid);
+  text-transform: uppercase;
+}
+
+.panel-plate-header h2,
+.vivarium-top-strip h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 600;
+  color: var(--ink-cream);
+}
+
+.stroke-counter {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+
+/* ==================== VELLUM DRAFTING PLATE ==================== */
+.vellum-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 2px solid #594830;
+  border-radius: 3px;
+  box-shadow: inset 0 0 18px rgba(32, 24, 14, 0.25), 0 4px 14px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+  background: var(--vellum-light);
+}
+
+#draftingCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.ink-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 8px;
+  background: var(--bg-panel);
+  border: 1px solid var(--brass-hairline);
+  border-radius: 3px;
+}
+
+.ink-pots, .nib-sizes, .plate-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ink-pot {
+  width: 26px;
+  height: 26px;
+  padding: 3px;
+  border-radius: 50%;
+  background: #171411;
+  border: 1.5px solid rgba(198, 161, 91, 0.25);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.ink-pot.active {
+  border-color: var(--brass-bright);
+  box-shadow: 0 0 0 2px rgba(212, 176, 106, 0.25);
+}
+
+.swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: block;
+}
+.swatch-iron { background: #2D251E; border: 1px solid #6E5D4F; }
+.swatch-sanguine { background: #9C3A2B; }
+.swatch-verdigris { background: #266A5E; }
+.swatch-prussian { background: #295370; }
+
+.tool-chip {
+  background: #1B1814;
+  color: var(--ink-muted);
+  border: 1px solid rgba(198, 161, 91, 0.2);
+  border-radius: 2px;
+  padding: 4px 7px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+
+.tool-chip:hover {
+  color: var(--ink-cream);
+  border-color: var(--brass-mid);
+}
+
+.tool-chip.active,
+.tool-chip[aria-pressed="true"] {
+  background: rgba(198, 161, 91, 0.18);
+  color: var(--brass-bright);
+  border-color: var(--brass-bright);
+}
+
+.starter-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.starter-label {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--ink-subtle);
+}
+
+.starter-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.starter-chip {
+  background: transparent;
+  color: var(--ink-muted);
+  border: 1px dashed rgba(198, 161, 91, 0.28);
+  border-radius: 2px;
+  padding: 2px 7px;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-style: italic;
+  cursor: pointer;
+}
+
+.starter-chip:hover {
+  color: var(--brass-bright);
+  border-color: var(--brass-bright);
+  background: rgba(198, 161, 91, 0.08);
+}
+
+/* ==================== PRIMARY VIVIFY LEVER ==================== */
+.vivify-lever {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  width: 100%;
+  padding: 10px 14px;
+  background: linear-gradient(180deg, #9A3326 0%, #6E2118 100%);
+  color: #FAF3E6;
+  border: 1px solid #DF7A66;
+  border-radius: 3px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 225, 210, 0.25);
+  cursor: pointer;
+  text-align: left;
+  transition: filter 0.15s, transform 0.08s;
+}
+
+.vivify-lever:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.vivify-lever:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.vivify-lever:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.vivify-glyph {
+  font-size: 1.25rem;
+}
+
+.vivify-copy {
+  display: flex;
+  flex-direction: column;
+}
+
+.vivify-copy strong {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.09em;
+}
+
+.vivify-copy small {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  color: rgba(250, 243, 230, 0.84);
+}
+
+/* ==================== DIAGNOSTIC BANNER ==================== */
+.compiler-banner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #2C1D19;
+  border: 1px solid #B84A3A;
+  border-radius: 3px;
+  font-size: 0.84rem;
+}
+
+.compiler-banner.info {
+  background: #1E2723;
+  border-color: #468C70;
+}
+
+.banner-body strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  color: #F2C18D;
+  margin-bottom: 2px;
+}
+
+.compiler-banner.info .banner-body strong {
+  color: #8CD9B8;
+}
+
+.banner-body p {
+  margin: 0;
+  line-height: 1.3;
+  color: var(--ink-cream);
+}
+
+.banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.banner-btn {
+  background: #463220;
+  color: var(--brass-bright);
+  border: 1px solid var(--brass-mid);
+  border-radius: 2px;
+  padding: 3px 7px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.banner-dismiss {
+  background: transparent;
+  color: var(--ink-muted);
+  border: none;
+  font-size: 0.88rem;
+  cursor: pointer;
+  padding: 2px 5px;
+}
+
+/* ==================== SPECIMEN LEDGER ==================== */
+.ledger-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 9px;
+  background: var(--bg-panel);
+  border: 1px solid var(--brass-hairline);
+  border-radius: 3px;
+  min-height: 110px;
+  flex: 1;
+}
+
+.ledger-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  color: var(--brass-mid);
+}
+
+.ledger-hybrid-btn {
+  background: rgba(198, 161, 91, 0.12);
+  color: var(--brass-bright);
+  border: 1px solid var(--brass-dim);
+  border-radius: 2px;
+  padding: 3px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  cursor: pointer;
+}
+
+.ledger-hybrid-btn:hover {
+  background: rgba(198, 161, 91, 0.24);
+}
+
+.ledger-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  max-height: 175px;
+}
+
+.ledger-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  background: #1B1814;
+  border: 1px solid rgba(198, 161, 91, 0.14);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.ledger-item:hover,
+.ledger-item.selected {
+  border-color: var(--brass-bright);
+  background: #26211B;
+}
+
+.ledger-item-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--ink-cream);
+}
+
+.ledger-item-meta {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--ink-subtle);
+}
+
+/* ==================== RIGHT VIVARIUM STAGE ==================== */
+.vivarium-stage-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px 16px;
+  background: var(--bg-obsidian);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.stage-heading-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.cursor-mode-group {
+  display: flex;
+  gap: 5px;
+}
+
+.vivarium-glass-frame {
+  position: relative;
+  flex: 1;
+  min-height: 240px;
+  border: 2px solid #4E402C;
+  border-radius: 4px;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.32), 0 6px 20px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  background: #DFD7C2;
+}
+
+#vivariumCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+#vivariumCanvas:active {
+  cursor: grabbing;
+}
+
+/* ==================== ENVIRONMENT SLIDERS ==================== */
+.environment-rack {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 7px 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--brass-hairline);
+  border-radius: 3px;
+}
+
+.env-dial {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--ink-muted);
+}
+
+.env-dial span {
+  display: flex;
+  justify-content: space-between;
+}
+
+.env-dial em {
+  font-style: normal;
+  color: var(--brass-bright);
+}
+
+.env-dial input[type="range"] {
+  width: 100%;
+  accent-color: var(--brass-bright);
+  height: 5px;
+  cursor: pointer;
+}
+
+/* ==================== SPECIMEN DOSSIER ==================== */
+.specimen-dossier {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px;
+  background: linear-gradient(180deg, #25201A 0%, #1C1814 100%);
+  border: 1px solid var(--brass-dim);
+  border-radius: 3px;
+}
+
+.dossier-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.dossier-taxonomy {
+  flex: 1;
+  min-width: 240px;
+}
+
+.dossier-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.binomial-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.32rem;
+  font-weight: 600;
+  color: var(--brass-bright);
+}
+
+.gen-badge, .mode-badge {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  padding: 2px 6px;
+  border-radius: 2px;
+  background: rgba(198, 161, 91, 0.14);
+  color: var(--ink-cream);
+  border: 1px solid rgba(198, 161, 91, 0.26);
+}
+
+.epithet-line {
+  margin: 1px 0 3px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+
+.field-note {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-cream);
+  line-height: 1.28;
+}
+
+.dossier-telemetry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.metric-box, .sparkline-box {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 8px;
+  background: #15120F;
+  border: 1px solid rgba(198, 161, 91, 0.18);
+  border-radius: 2px;
+}
+
+.metric-label {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  color: var(--ink-subtle);
+  letter-spacing: 0.06em;
+}
+
+.metric-val {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-cream);
+}
+
+.dossier-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px solid rgba(198, 161, 91, 0.14);
+}
+
+.dossier-btn {
+  background: #2A241E;
+  color: var(--ink-cream);
+  border: 1px solid var(--brass-dim);
+  border-radius: 2px;
+  padding: 5px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+
+.dossier-btn:hover:not(:disabled) {
+  border-color: var(--brass-bright);
+  background: #362E26;
+}
+
+.dossier-btn-evolve {
+  background: linear-gradient(180deg, #284C42 0%, #1B362E 100%);
+  border-color: #5BA88F;
+  color: #E5FAF2;
+}
+
+.dossier-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+/* ==================== MODALS & VOLTAIC IGNITION PLATE ==================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(14, 12, 10, 0.62);
+  backdrop-filter: blur(4px);
+}
+
+.ignition-plate {
+  position: relative;
+  width: min(580px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 24px 26px;
+  background: linear-gradient(180deg, #26211B 0%, #1B1713 100%);
+  border: 1.5px solid var(--brass-mid);
+  border-radius: 4px;
+  box-shadow: 0 20px 55px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(255, 232, 185, 0.08);
+}
+
+.modal-compact {
+  width: min(520px, 100%);
+}
+
+.modal-wide {
+  width: min(880px, 100%);
+}
+
+.plate-corner {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #E8CA8C, #7A5C28);
+}
+.plate-corner.tl { top: 9px; left: 9px; }
+.plate-corner.tr { top: 9px; right: 9px; }
+.plate-corner.bl { bottom: 9px; left: 9px; }
+.plate-corner.br { bottom: 9px; right: 9px; }
+
+.ignition-plate h2 {
+  margin: 4px 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  color: var(--brass-bright);
+}
+
+.ignition-lead {
+  margin: 0 0 16px;
+  font-size: 0.98rem;
+  line-height: 1.42;
+  color: var(--ink-cream);
+}
+
+.provider-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.provider-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  text-align: left;
+  background: #171411;
+  color: var(--ink-muted);
+  border: 1px solid rgba(198, 161, 91, 0.22);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.provider-tab strong {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--ink-cream);
+}
+
+.provider-tab small {
+  font-size: 0.78rem;
+  line-height: 1.25;
+}
+
+.provider-tab.active {
+  background: rgba(198, 161, 91, 0.14);
+  border-color: var(--brass-bright);
+}
+
+.provider-tab.active strong {
+  color: var(--brass-bright);
+}
+
+.key-field-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-cream);
+  margin-bottom: 6px;
+}
+
+.key-field-label a {
+  color: var(--brass-bright);
+  text-decoration: underline;
+}
+
+.key-input-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.key-input-row input {
+  flex: 1;
+  padding: 9px 11px;
+  background: #12100D;
+  color: var(--ink-cream);
+  border: 1px solid var(--brass-dim);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+.key-input-row input:focus {
+  outline: none;
+  border-color: var(--brass-bright);
+}
+
+.peek-btn {
+  background: #28221B;
+  color: var(--ink-muted);
+  border: 1px solid var(--brass-dim);
+  border-radius: 3px;
+  padding: 0 11px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+
+.session-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.ignition-error {
+  padding: 9px 11px;
+  margin-bottom: 12px;
+  background: #331B17;
+  border: 1px solid #C94D3B;
+  border-radius: 3px;
+  color: #FAD8D2;
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+
+.ignition-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.engage-btn {
+  padding: 10px 16px;
+  background: linear-gradient(180deg, #9A3326 0%, #702218 100%);
+  color: #FAF3E6;
+  border: 1px solid #DF7A66;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+
+.engage-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.explore-first-btn, .disconnect-btn {
+  padding: 10px 14px;
+  background: #27211B;
+  color: var(--brass-bright);
+  border: 1px solid var(--brass-dim);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.privacy-footnote {
+  margin: 14px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(198, 161, 91, 0.16);
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+.modal-top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hybrid-selectors {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.hybrid-selectors label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--ink-muted);
+}
+
+.hybrid-selectors select {
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  background: #14110E;
+  color: var(--ink-cream);
+  border: 1px solid var(--brass-dim);
+  border-radius: 3px;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hybrid-cross-mark {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  color: var(--brass-bright);
+  padding-top: 16px;
+}
+
+.genome-inspector-grid {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.genome-inspector-grid h4 {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--brass-mid);
+}
+
+#inspectorBlueprintImg {
+  width: 100%;
+  border: 1px solid var(--brass-dim);
+  border-radius: 3px;
+  background: var(--vellum-light);
+}
+
+.evolution-log-box {
+  margin-top: 8px;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  max-height: 140px;
+  overflow-y: auto;
+}
+
+#inspectorGenomePre {
+  margin: 0;
+  padding: 10px;
+  background: #12100D;
+  border: 1px solid rgba(198, 161, 91, 0.2);
+  border-radius: 3px;
+  color: #DFD5C5;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  line-height: 1.38;
+  max-height: 370px;
+  overflow: auto;
+}
+
+/* ==================== RESPONSIVE / MOBILE VIEWPORT ==================== */
+@media (max-width: 960px) {
+  html, body {
+    overflow: auto;
+  }
+
+  .instrument-header {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 8px 12px;
+  }
+
+  .brand-subtitle {
+    display: none;
+  }
+
+  .mobile-tabs {
+    display: flex;
+  }
+
+  .conservatory-grid {
+    display: block;
+    height: auto;
+    min-height: calc(100vh - 105px);
+  }
+
+  .conservatory-grid[data-mobile-active="vivarium"] .folio-panel {
+    display: none;
+  }
+
+  .conservatory-grid[data-mobile-active="both-draft"] .vivarium-stage-panel {
+    display: none;
+  }
+
+  .folio-panel {
+    border-right: none;
+  }
+
+  .vivarium-glass-frame {
+    height: 52vh;
+  }
+
+  .environment-rack {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .genome-inspector-grid,
+  .hybrid-selectors {
+    grid-template-columns: 1fr;
+  }
+}
